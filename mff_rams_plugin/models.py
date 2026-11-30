@@ -572,3 +572,10 @@ class AttendeeAccount:
         return [a for a in self.valid_attendees if (a.badge_type == c.STAFF_BADGE or c.STAFF_RIBBON in a.ribbon_ints)
                 and not a.is_unassigned and  a.badge_status not in [c.REFUNDED_STATUS, c.NOT_ATTENDING,
                                                                     c.DEFERRED_STATUS, c.WATCHED_STATUS]]
+
+
+@Session.model_mixin
+class AdminAccount:
+    @property
+    def can_create_badges(self):
+        return any([group.has_full_access('reg_admin') for group in self.unbound_access_groups])
