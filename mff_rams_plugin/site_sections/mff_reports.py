@@ -8,7 +8,7 @@ from sqlalchemy.sql.expression import literal
 from uber.config import c
 from uber.decorators import all_renderable, csv_file, public
 from uber.files import FileService
-from uber.models import Attendee, Group, ArtistMarketplaceApplication
+from uber.models import Attendee, Group, ArtistAlleyInfo, ArtistMarketplaceApplication
 from uber.utils import localized_now, date_trunc_day
 
 log = logging.getLogger(__name__)
@@ -349,6 +349,40 @@ class Root:
                     dealer.group.name,
                     dealer.group.status_label,
                 ])
+
+    @csv_file
+    def illinois_department_of_revenue_artist_alley_report(self, out, session):
+        out.writerow([
+            'Business Name',
+            'Point of Contact',
+            'Street Address',
+            'Street Address (2)',
+            'City',
+            'Region',
+            'Zip',
+            'Country',
+            'Email',
+            'Phone Number',
+            'Tax Number',
+            'Day(s) Vended'
+        ])
+
+        artists = session.query(ArtistAlleyInfo).join(ArtistAlleyInfo.attendee).filter(Attendee.is_valid == True)
+        for artist in artists:
+            out.writerow([
+                artist.artist_name,
+                artist.attendee.full_name,
+                artist.attendee.address1,
+                artist.attendee.address2,
+                artist.attendee.city,
+                artist.attendee.region,
+                artist.attendee.zip_code,
+                artist.attendee.country,
+                artist.attendee.email,
+                artist.attendee.cellphone,
+                artist.tax_number,
+                ' / '.join(artist.days_labels)
+            ])
 
     @csv_file
     def illinois_department_of_revenue_marketplace_report(self, out, session):
